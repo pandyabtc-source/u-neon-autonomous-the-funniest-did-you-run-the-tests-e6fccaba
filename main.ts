@@ -5,7 +5,7 @@
  * `${MAKEFUN_OUTPUT_DIR}/entry.txt` (falling back to `/output/entry.txt` when
  * MAKEFUN_OUTPUT_DIR is unset or blank).
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY: string =
@@ -26,6 +26,10 @@ function writeEntry(): void {
 
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(outputPath, ENTRY, "utf8");
+  // Verify the write landed exactly (no trailing newline added, no truncation).
+  if (readFileSync(outputPath, "utf8") !== ENTRY) {
+    throw new Error("Written entry does not match the expected text.");
+  }
 }
 
 writeEntry();
